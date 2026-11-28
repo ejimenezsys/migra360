@@ -1,0 +1,57 @@
+# Migra360.com
+
+> Servicio privado bilingüe (español e inglés) de información y preparación de documentos para trámites migratorios en los Estados Unidos y otros países.
+
+## Alcance del Servicio y Modalidades Legales
+Cada trámite en Migra360.com se clasifica en una de tres modalidades:
+- **Gestión directa:** El solicitante puede preparar y presentar el trámite por su cuenta.
+- **Asesoría legal recomendada:** El trámite admite presentación directa, pero la complejidad del caso justifica la intervención de un abogado.
+- **Exclusivo de abogado:** El servicio se limita a información general y referencia a un abogado o representante acreditado.
+
+## Trámites en los Estados Unidos (14 procedimientos)
+- I-90: Renovación o reemplazo de residencia permanente (green card) — Gestión directa
+- N-400: Naturalización (ciudadanía) — Gestión directa*
+- I-751: Remoción de condiciones de residencia por matrimonio — Gestión directa*
+- I-765: Permiso de trabajo (renovación) — Gestión directa
+- I-539: Extensión o cambio de estatus de no inmigrante — Gestión directa
+- I-131: Documento de viaje o permiso de reingreso — Gestión directa
+- I-130: Petición de familiar extranjero — Gestión directa*
+- I-485: Ajuste de estatus a residente permanente — Asesoría legal recomendada
+- N-600: Certificado de ciudadanía para hijos — Gestión directa
+- I-912: Solicitud de exención de tarifas — Gestión directa
+- AR-11: Cambio de dirección — Gestión directa
+- G-639: Solicitud de expediente (FOIA) — Gestión directa
+- DS-11 / DS-82: Pasaporte estadounidense (Departamento de Estado) — Gestión directa
+- Asilo, procesos en corte de inmigración y perdones migratorios (USCIS / EOIR) — Exclusivo de abogado
+
+*Regla del asterisco: aplica a casos sin antecedentes penales, deportaciones previas, permanencia irregular ni ausencias prolongadas del país. En caso contrario, pasa a asesoría legal recomendada.
+
+## Visas de los Estados Unidos (6 categorías)
+- EB-2 (Inmigrante / I-140 / PERM / NIW Matter of Dhanasar) — Asesoría legal recomendada
+- O-1 (No inmigrante / I-129) — Asesoría legal recomendada
+- H-1B (No inmigrante / LCA / sorteo anual) — Asesoría legal recomendada
+- F-1 (Estudiante / I-20 / SEVIS I-901 / DS-160 / perfiles sociales públicos desde junio 2025) — Gestión directa
+- B-1/B-2 (Negocios y turismo / DS-160) — Gestión directa
+- ESTA (Programa de Exención de Visas) — Gestión directa
+
+## Trámites en Otros Países (Gestión directa)
+- Canadá: eTA, visa de visitante, permiso de estudio
+- Reino Unido: ETA, visa de visitante, visa de estudiante
+- Espacio Schengen: Visa de corta estancia; ETIAS a partir de su entrada en vigor
+- España: Visa de estudiante
+- Australia: Visa de estudiante
+- País de origen del solicitante: Pasaportes y registros consulares
+
+## Tarifas Oficiales de Referencia (noviembre de 2026)
+- Solicitud de visa de no inmigrante (MRV): $185 USD
+- Tarifa SEVIS (I-901): $350 USD
+- Visa Integrity Fee (cobrada al aprobarse la visa): $250 USD
+Verificar siempre montos actualizados en https://www.uscis.gov/ y https://travel.state.gov/.
+
+## Canales Oficiales de Contacto
+- Sitio web: https://migra360.com
+- WhatsApp: +1 (754) 304-9325 (https://wa.me/17543049325)
+- Correo: contacto@migra360.com
+
+## Aviso Legal
+Migra360 es un servicio privado de información y preparación de documentos. No somos un bufete de abogados ni estamos afiliados a USCIS ni a ninguna agencia del gobierno. No ofrecemos asesoría legal. Los formularios oficiales son gratuitos en uscis.gov. Si su caso es complejo, consulte con un abogado de inmigración o un representante acreditado.
