@@ -674,7 +674,20 @@ const UI_TEXT = {
     footerNavTitle: 'Catálogo',
     footerContactTitle: 'Contacto y Cumplimiento',
     footerRights: '© 2026 Migra360.com. Todos los derechos reservados.',
-    footerGovLinks: 'Formularios gratuitos en uscis.gov · travel.state.gov'
+    footerGovLinks: 'Formularios gratuitos en uscis.gov · travel.state.gov',
+    waFloatLabel: 'WhatsApp Directo',
+    chatToggleLabel: 'Asistente 360',
+    chatTitle: 'Asistente Migra360',
+    chatSubtitle: 'Base de datos oficial activa · ES / EN',
+    chatInputLabel: 'Escribe tu pregunta migratoria',
+    chatInputPlaceholder: 'Ej: N-400, EB-2, F-1, Canadá, tarifas...',
+    chatSendBtn: 'Enviar',
+    chatFooterWa: 'Hablar con un asesor en WhatsApp (+1 754 304-9325) ↗',
+    waDefaultGreeting: 'Hola Migra360.com, vengo del sitio web y necesito orientación sobre un trámite migratorio.',
+    chatWelcome: 'Hola, soy el Asistente de Migra360 conectado a nuestra base de datos oficial. Pregúntame por cualquier formulario (N-400, I-90, I-130, I-485), visa (EB-2, O-1, H-1B, F-1, B-1/B-2, ESTA), país (Canadá, Reino Unido, Schengen, España, Australia), requisitos documentales o tarifas.',
+    chatEvaluateAction: 'Pre-llenar formulario',
+    chatChecklistAction: 'Ver checklist',
+    chatContinueWa: 'Continuar en WhatsApp ↗'
   },
   en: {
     skipLink: 'Skip to main content',
@@ -813,7 +826,20 @@ const UI_TEXT = {
     footerNavTitle: 'Catalog',
     footerContactTitle: 'Contact & Compliance',
     footerRights: '© 2026 Migra360.com. All rights reserved.',
-    footerGovLinks: 'Free official forms at uscis.gov · travel.state.gov'
+    footerGovLinks: 'Free official forms at uscis.gov · travel.state.gov',
+    waFloatLabel: 'Direct WhatsApp',
+    chatToggleLabel: '360 Assistant',
+    chatTitle: 'Migra360 Assistant',
+    chatSubtitle: 'Official catalog database active · ES / EN',
+    chatInputLabel: 'Type your immigration question',
+    chatInputPlaceholder: 'E.g.: N-400, EB-2, F-1, Canada, fees...',
+    chatSendBtn: 'Send',
+    chatFooterWa: 'Chat with an advisor on WhatsApp (+1 754 304-9325) ↗',
+    waDefaultGreeting: 'Hello Migra360.com, I am visiting the website and need guidance on an immigration procedure.',
+    chatWelcome: 'Hi, I am the Migra360 Assistant connected directly to our official catalog database. Ask me about any form (N-400, I-90, I-130, I-485), U.S. visa (EB-2, O-1, H-1B, F-1, B-1/B-2, ESTA), destination (Canada, UK, Schengen, Spain, Australia), document checklists, or fees.',
+    chatEvaluateAction: 'Pre-fill form',
+    chatChecklistAction: 'View checklist',
+    chatContinueWa: 'Continue on WhatsApp ↗'
   }
 };
 
@@ -1409,9 +1435,17 @@ function setLanguage(lang, updateUrl = true) {
   renderLegalTable();
   populateServiceSelect();
   updateLiveModalityPreview();
+  updateDirectWhatsAppLinks();
+  renderChatbotQuickChips();
 }
 
 function selectServiceAndScroll(serviceVal) {
+  const chatWindow = document.getElementById('chatbot-window');
+  const chatToggle = document.getElementById('chatbot-toggle-btn');
+  if (chatWindow && !chatWindow.hidden) {
+    chatWindow.hidden = true;
+    chatToggle?.setAttribute('aria-expanded', 'false');
+  }
   const select = document.getElementById('service-select');
   if (select && serviceVal) {
     select.value = serviceVal;
@@ -1426,6 +1460,426 @@ function selectServiceAndScroll(serviceVal) {
   }, 450);
 }
 
+/* ============================================================================
+   Chatbot Engine (Live Catalog Database + Direct WhatsApp +1 754 304-9325)
+   ============================================================================ */
+
+let chatbotHasUserHistory = false;
+
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function normalizeQuery(text) {
+  return String(text || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+function buildWhatsAppDirectUrl(customMessage) {
+  const msg = customMessage || UI_TEXT[currentLang].waDefaultGreeting;
+  return `https://wa.me/${CONFIG.whatsappDigits}?text=${encodeURIComponent(msg)}`;
+}
+
+function updateDirectWhatsAppLinks() {
+  const url = buildWhatsAppDirectUrl();
+  ['floating-wa-btn', 'chatbot-header-wa', 'chatbot-footer-wa'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute('href', url);
+  });
+
+  if (!chatbotHasUserHistory) {
+    const box = document.getElementById('chatbot-messages');
+    if (box) {
+      box.innerHTML = '';
+      appendBotMessage(`<p>${escapeHtml(UI_TEXT[currentLang].chatWelcome)}</p>`);
+    }
+  }
+}
+
+function renderChatbotQuickChips() {
+  const container = document.getElementById('chatbot-quick-chips');
+  if (!container) return;
+
+  const chips = currentLang === 'es'
+    ? [
+        { label: 'Trámites USCIS (14)', query: 'tramites uscis' },
+        { label: 'Visas EE. UU.', query: 'visas eeuu' },
+        { label: 'Canadá, UK y Schengen', query: 'otros paises' },
+        { label: 'Requisitos F-1 / EB-2', query: 'requisitos documentos' },
+        { label: 'Tarifas Nov 2026', query: 'tarifas' },
+        { label: 'Regla del asterisco (*)', query: 'asterisco' }
+      ]
+    : [
+        { label: 'U.S. Procedures (14)', query: 'us procedures' },
+        { label: 'U.S. Visas', query: 'us visas' },
+        { label: 'Canada, UK & Schengen', query: 'other countries' },
+        { label: 'F-1 / EB-2 Checklists', query: 'document requirements' },
+        { label: 'Nov 2026 Fees', query: 'fees' },
+        { label: 'Asterisk Rule (*)', query: 'asterisk' }
+      ];
+
+  container.innerHTML = chips
+    .map((c) => `<button type="button" class="chat-chip" data-chat-query="${escapeHtml(c.query)}">${escapeHtml(c.label)}</button>`)
+    .join('');
+}
+
+function appendUserMessage(text) {
+  const box = document.getElementById('chatbot-messages');
+  if (!box) return;
+  const msgEl = document.createElement('div');
+  msgEl.className = 'chat-msg chat-msg-user';
+  msgEl.textContent = text;
+  box.appendChild(msgEl);
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendBotMessage(htmlContent) {
+  const box = document.getElementById('chatbot-messages');
+  if (!box) return;
+  const msgEl = document.createElement('div');
+  msgEl.className = 'chat-msg chat-msg-bot';
+  msgEl.innerHTML = htmlContent;
+  box.appendChild(msgEl);
+  box.scrollTop = box.scrollHeight;
+}
+
+function renderChatActionButtons({ serviceId, checklistKey, waText }) {
+  const t = UI_TEXT[currentLang];
+  const parts = [];
+  if (checklistKey) {
+    parts.push(
+      `<button type="button" class="chat-action-btn js-open-checklist" data-checklist="${escapeHtml(checklistKey)}">${escapeHtml(t.chatChecklistAction)}</button>`
+    );
+  }
+  if (serviceId) {
+    parts.push(
+      `<button type="button" class="chat-action-btn js-select-service" data-service-id="${escapeHtml(serviceId)}">${escapeHtml(t.chatEvaluateAction)}</button>`
+    );
+  }
+  parts.push(
+    `<a href="${buildWhatsAppDirectUrl(waText)}" target="_blank" rel="noopener noreferrer" class="chat-action-btn chat-action-wa">${escapeHtml(t.chatContinueWa)}</a>`
+  );
+  return `<div class="chat-result-actions">${parts.join('')}</div>`;
+}
+
+function answerChatbotQuery(rawQuery) {
+  const q = normalizeQuery(rawQuery);
+  const isEs = currentLang === 'es';
+  if (!q) return '';
+
+  // 1. Check exact or keyword matches in US_PROCEDURES
+  const procKeywords = {
+    'i-90': ['i-90', 'i90', 'green card', 'residencia permanente', 'renovacion', 'reemplazo'],
+    'n-400': ['n-400', 'n400', 'ciudadania', 'naturalizacion', 'citizenship', 'naturalization'],
+    'i-751': ['i-751', 'i751', 'remocion', 'matrimonio', 'marriage', 'conditions'],
+    'i-765': ['i-765', 'i765', 'permiso de trabajo', 'employment authorization', 'ead'],
+    'i-539': ['i-539', 'i539', 'extension', 'cambio de estatus', 'nonimmigrant status'],
+    'i-131': ['i-131', 'i131', 'documento de viaje', 'reingreso', 'reentry', 'travel document'],
+    'i-130': ['i-130', 'i130', 'peticion familiar', 'familiar extranjero', 'alien relative'],
+    'i-485': ['i-485', 'i485', 'ajuste de estatus', 'adjustment of status'],
+    'n-600': ['n-600', 'n600', 'hijos', 'certificado de ciudadania', 'children'],
+    'i-912': ['i-912', 'i912', 'exencion de tarifas', 'fee waiver'],
+    'ar-11': ['ar-11', 'ar11', 'cambio de direccion', 'change of address'],
+    'g-639': ['g-639', 'g639', 'foia', 'expediente'],
+    'ds-11-82': ['ds-11', 'ds11', 'ds-82', 'ds82', 'pasaporte estadounidense', 'u.s. passport', 'us passport'],
+    'asilo-eoir': ['asilo', 'asylum', 'corte', 'court', 'eoir', 'perdon', 'perdones', 'waiver']
+  };
+
+  const matchedProcs = US_PROCEDURES.filter((proc) => {
+    const baseText = normalizeQuery(`${proc.name.es} ${proc.name.en} ${proc.form} ${proc.agency.es}`);
+    const aliases = procKeywords[proc.id] || [];
+    return baseText.includes(q) || aliases.some((kw) => q.includes(kw));
+  });
+
+  // 2. Check US_VISAS
+  const visaKeywords = {
+    'eb-2': ['eb-2', 'eb2', 'niw', 'i-140', 'i140', 'perm', 'dhanasar', 'interes nacional', 'maestria', 'profesionales', 'titulo avanzado'],
+    'o-1': ['o-1', 'o1', 'i-129', 'i129', 'habilidad extraordinaria', 'extraordinary', 'trabajo', 'work'],
+    'h-1b': ['h-1b', 'h1b', 'lca', 'sorteo', 'lottery', 'especializadas', 'trabajo', 'work', 'empleador'],
+    'f-1': ['f-1', 'f1', 'i-20', 'i20', 'sevis', 'estudiante', 'estudio', 'estudios', 'student', 'study', 'idiomas', 'redes sociales'],
+    'b1-b2': ['b-1', 'b-2', 'b1/b2', 'b1', 'b2', 'ds-160', 'ds160', 'turismo', 'turista', 'negocios', 'tourist', 'business'],
+    'esta': ['esta', 'exencion de visa', 'visa waiver']
+  };
+
+  const matchedVisas = US_VISAS.filter((visa) => {
+    const baseText = normalizeQuery(`${visa.code} ${visa.category.es} ${visa.category.en} ${visa.description.es} ${visa.description.en}`);
+    const aliases = visaKeywords[visa.id] || [];
+    return baseText.includes(q) || aliases.some((kw) => q.includes(kw));
+  });
+
+  // 3. Check OTHER_COUNTRIES
+  const countryKeywords = {
+    canada: ['canada', 'eta'],
+    uk: ['reino unido', 'uk', 'united kingdom', 'inglaterra', 'londres'],
+    schengen: ['schengen', 'etias', 'europa', 'europe'],
+    spain: ['espana', 'spain', 'madrid', 'barcelona'],
+    australia: ['australia'],
+    origin: ['pais de origen', 'consular', 'consulares', 'country of origin', 'pasaportes']
+  };
+
+  const matchedCountries = OTHER_COUNTRIES.filter((c) => {
+    const baseText = normalizeQuery(`${c.country.es} ${c.country.en} ${c.procedures.es} ${c.procedures.en}`);
+    const aliases = countryKeywords[c.id] || [];
+    return baseText.includes(q) || aliases.some((kw) => q.includes(kw));
+  });
+
+  // 4. Broad categories & specific topics
+  const asksFees = ['tarifa', 'precio', 'costo', 'cuanto', 'fee', 'fees', 'cost', 'mrv', 'sevis', 'i-901', 'integrity', '185', '350', '250'].some((k) => q.includes(k));
+  const asksAsterisk = ['asterisco', 'asterisk', 'antecedente', 'criminal', 'deportacion', 'permanencia irregular', 'ausencia', 'unlawful'].some((k) => q.includes(k));
+  const asksChecklists = ['requisito', 'documento', 'checklist', 'requirement', 'document', 'traduccion'].some((k) => q.includes(k));
+  const asksUSList = ['tramites uscis', 'tramites ee', 'us procedures', '14 tramites', 'catalogo us'].some((k) => q.includes(k));
+  const asksVisasList = ['visas eeuu', 'visas ee', 'us visas', 'todas las visas'].some((k) => q.includes(k));
+  const asksCountriesList = ['otros paises', 'other countries', 'paises'].some((k) => q.includes(k));
+  const asksLegal = ['legal', 'abogado', 'attorney', 'uscis', 'afiliacion', 'privacidad', 'datos', 'modalidad'].some((k) => q.includes(k));
+
+  // Direct hits on specific procedures, visas, or countries
+  if (matchedProcs.length > 0 || matchedVisas.length > 0 || matchedCountries.length > 0) {
+    const cards = [];
+
+    matchedProcs.slice(0, 4).forEach((proc) => {
+      const mod = getEffectiveModality(proc);
+      const waMsg = isEs
+        ? `Hola Migra360.com, consulto sobre el trámite ${proc.form} (${proc.name.es}).`
+        : `Hello Migra360.com, I am inquiring about Form ${proc.form} (${proc.name.en}).`;
+
+      cards.push(`
+        <li class="chat-result-card">
+          <div class="chat-result-title">${escapeHtml(proc.name[currentLang])}</div>
+          <div class="chat-result-meta">
+            <span class="code-chip">${escapeHtml(proc.form)}</span>
+            <span class="badge badge-neutral">${escapeHtml(proc.agency[currentLang])}</span>
+            ${getModalityBadgeHTML(mod)}
+          </div>
+          ${proc.asterisk ? `<small style="color:var(--ink-700);">${escapeHtml(UI_TEXT[currentLang].usFootnote)}</small>` : ''}
+          ${renderChatActionButtons({ serviceId: `us:${proc.id}`, waText: waMsg })}
+        </li>
+      `);
+    });
+
+    matchedVisas.slice(0, 3).forEach((visa) => {
+      const chk = CHECKLISTS[visa.checklistKey];
+      const topDocs = chk ? chk.items[currentLang].slice(0, 3) : [];
+      const waMsg = isEs
+        ? `Hola Migra360.com, quisiera asesoría documental para la Visa ${visa.code} (${visa.category.es}).`
+        : `Hello Migra360.com, I would like document guidance for Visa ${visa.code} (${visa.category.en}).`;
+
+      cards.push(`
+        <li class="chat-result-card">
+          <div class="chat-result-title">Visa ${escapeHtml(visa.code)} · ${escapeHtml(visa.category[currentLang])}</div>
+          <div class="chat-result-meta">${getModalityBadgeHTML(visa.modality)}</div>
+          <p style="margin:0.2rem 0; font-size:0.8rem; color:var(--ink-700);">${escapeHtml(visa.description[currentLang])}</p>
+          ${
+            topDocs.length
+              ? `<small style="color:var(--ink-700);"><strong>${isEs ? 'Documentos clave' : 'Key requirements'}:</strong> ${topDocs.map((d) => escapeHtml(d)).join(' · ')}</small>`
+              : ''
+          }
+          ${renderChatActionButtons({ serviceId: `visa:${visa.id}`, checklistKey: visa.checklistKey, waText: waMsg })}
+        </li>
+      `);
+    });
+
+    matchedCountries.slice(0, 4).forEach((c) => {
+      const waMsg = isEs
+        ? `Hola Migra360.com, consulto sobre trámites para ${c.country.es} (${c.procedures.es}).`
+        : `Hello Migra360.com, I am inquiring about procedures for ${c.country.en} (${c.procedures.en}).`;
+
+      cards.push(`
+        <li class="chat-result-card">
+          <div class="chat-result-title">${escapeHtml(c.country[currentLang])}</div>
+          <div class="chat-result-meta">${getModalityBadgeHTML(c.modality)}</div>
+          <p style="margin:0.2rem 0; font-size:0.8rem; color:var(--ink-700);">${escapeHtml(c.procedures[currentLang])}</p>
+          ${renderChatActionButtons({ serviceId: `country:${c.id}`, waText: waMsg })}
+        </li>
+      `);
+    });
+
+    const intro = isEs
+      ? `Encontré esta información en el catálogo oficial de Migra360:`
+      : `I found the following records in the official Migra360 catalog:`;
+
+    return `<p>${escapeHtml(intro)}</p><ul class="chat-result-list">${cards.join('')}</ul>`;
+  }
+
+  if (asksFees) {
+    const rows = FEES.map(
+      (f) => `<li><strong>${escapeHtml(f.concept[currentLang])}:</strong> ${escapeHtml(f.amount)} (${escapeHtml(f.appliesTo[currentLang])})</li>`
+    ).join('');
+    const waMsg = isEs
+      ? 'Hola Migra360.com, tengo preguntas sobre las tarifas oficiales de referencia y su servicio.'
+      : 'Hello Migra360.com, I have questions about the official reference fees and your service.';
+    return `
+      <p><strong>${escapeHtml(UI_TEXT[currentLang].sec6Title)}</strong></p>
+      <ul style="margin:0.35rem 0 0.5rem; padding-left:1.1rem; font-size:0.82rem;">${rows}</ul>
+      <p><small>${escapeHtml(UI_TEXT[currentLang].feesCalloutBody)}</small></p>
+      ${renderChatActionButtons({ waText: waMsg })}
+    `;
+  }
+
+  if (asksAsterisk) {
+    const waMsg = isEs
+      ? 'Hola Migra360.com, quisiera verificar si mi caso (N-400 / I-751 / I-130) requiere asesoría legal recomendada.'
+      : 'Hello Migra360.com, I want to verify whether my case (N-400 / I-751 / I-130) requires recommended legal counsel.';
+    return `
+      <p><strong>${isEs ? 'Regla del Asterisco (*)' : 'Asterisk Rule (*)'}:</strong></p>
+      <p>${escapeHtml(UI_TEXT[currentLang].usFootnote)}</p>
+      <p>${isEs ? 'Aplica específicamente a:' : 'Applies specifically to:'} <span class="code-chip">N-400</span> <span class="code-chip">I-751</span> <span class="code-chip">I-130</span></p>
+      ${renderChatActionButtons({ waText: waMsg })}
+    `;
+  }
+
+  if (asksChecklists) {
+    const genItems = CHECKLISTS.general[currentLang].map((d) => `<li>${escapeHtml(d)}</li>`).join('');
+    const waMsg = isEs
+      ? 'Hola Migra360.com, necesito revisar la lista de requisitos documentales para mi visa.'
+      : 'Hello Migra360.com, I need to review the document checklist for my visa.';
+    return `
+      <p><strong>${escapeHtml(UI_TEXT[currentLang].genDocsTitle)}</strong></p>
+      <ol style="margin:0.35rem 0 0.55rem; padding-left:1.15rem; font-size:0.82rem;">${genItems}</ol>
+      <p>${isEs ? 'Abre el checklist específico que necesites:' : 'Open the specific visa checklist you need:'}</p>
+      <div class="chat-result-actions">
+        <button type="button" class="chat-action-btn js-open-checklist" data-checklist="eb2">EB-2</button>
+        <button type="button" class="chat-action-btn js-open-checklist" data-checklist="o1">O-1</button>
+        <button type="button" class="chat-action-btn js-open-checklist" data-checklist="f1">F-1</button>
+        <button type="button" class="chat-action-btn js-open-checklist" data-checklist="b1b2">B-1/B-2</button>
+        <button type="button" class="chat-action-btn js-open-checklist" data-checklist="h1b">H-1B</button>
+        <a href="${buildWhatsAppDirectUrl(waMsg)}" target="_blank" rel="noopener noreferrer" class="chat-action-btn chat-action-wa">${escapeHtml(UI_TEXT[currentLang].chatContinueWa)}</a>
+      </div>
+    `;
+  }
+
+  if (asksUSList) {
+    const listItems = US_PROCEDURES.map(
+      (p) => `<li><strong>${escapeHtml(p.form)}:</strong> ${escapeHtml(p.name[currentLang])}</li>`
+    ).join('');
+    const waMsg = isEs
+      ? 'Hola Migra360.com, quiero consultar sobre uno de los 14 trámites en EE. UU.'
+      : 'Hello Migra360.com, I want to inquire about one of the 14 U.S. procedures.';
+    return `
+      <p><strong>${escapeHtml(UI_TEXT[currentLang].sec2Title)} (14):</strong></p>
+      <ul style="margin:0.35rem 0 0.5rem; padding-left:1.1rem; font-size:0.8rem; max-height:210px; overflow-y:auto;">${listItems}</ul>
+      ${renderChatActionButtons({ waText: waMsg })}
+    `;
+  }
+
+  if (asksVisasList) {
+    const cards = US_VISAS.map((v) => `
+      <li class="chat-result-card">
+        <div class="chat-result-title">Visa ${escapeHtml(v.code)} (${escapeHtml(v.category[currentLang])})</div>
+        <div class="chat-result-meta">${getModalityBadgeHTML(v.modality)}</div>
+        ${renderChatActionButtons({
+          serviceId: `visa:${v.id}`,
+          checklistKey: v.checklistKey,
+          waText: isEs ? `Hola Migra360.com, consulto por la Visa ${v.code}.` : `Hello Migra360.com, inquiring about Visa ${v.code}.`
+        })}
+      </li>
+    `).join('');
+    return `<p><strong>${escapeHtml(UI_TEXT[currentLang].sec3Title)} (6):</strong></p><ul class="chat-result-list">${cards}</ul>`;
+  }
+
+  if (asksCountriesList) {
+    const listItems = OTHER_COUNTRIES.map(
+      (c) => `<li><strong>${escapeHtml(c.country[currentLang])}:</strong> ${escapeHtml(c.procedures[currentLang])}</li>`
+    ).join('');
+    const waMsg = isEs
+      ? 'Hola Migra360.com, consulto por trámites migratorios en otro país (Canadá / Reino Unido / Schengen / España / Australia).'
+      : 'Hello Migra360.com, I am inquiring about procedures for another country (Canada / UK / Schengen / Spain / Australia).';
+    return `
+      <p><strong>${escapeHtml(UI_TEXT[currentLang].sec4Title)}:</strong></p>
+      <ul style="margin:0.35rem 0 0.5rem; padding-left:1.1rem; font-size:0.82rem;">${listItems}</ul>
+      ${renderChatActionButtons({ waText: waMsg })}
+    `;
+  }
+
+  if (asksLegal) {
+    const provisions = LEGAL_PROVISIONS.map(
+      (row) => `<li><strong>${escapeHtml(row.aspect[currentLang])}:</strong> ${escapeHtml(row.provision[currentLang])}</li>`
+    ).join('');
+    return `
+      <p><strong>${escapeHtml(UI_TEXT[currentLang].legalBoxTitle)}</strong></p>
+      <ul style="margin:0.35rem 0 0.5rem; padding-left:1.1rem; font-size:0.8rem;">${provisions}</ul>
+      <p><small>${escapeHtml(UI_TEXT[currentLang].legalNoticeText)}</small></p>
+      ${renderChatActionButtons({ waText: UI_TEXT[currentLang].waDefaultGreeting })}
+    `;
+  }
+
+  // Fallback: forward exact user question directly to WhatsApp +1 (754) 304-9325
+  const fallbackWa = isEs
+    ? `Hola Migra360.com, tengo esta consulta: "${rawQuery}"`
+    : `Hello Migra360.com, I have a question: "${rawQuery}"`;
+
+  const fallbackText = isEs
+    ? `No encontré un código exacto para "${rawQuery}", pero puedes consultarnos por formulario (ej. N-400, I-130, EB-2, F-1, eTA, ETIAS), o enviar tu pregunta directo a nuestro WhatsApp:`
+    : `I did not match an exact code for "${rawQuery}", so try asking by form (e.g. N-400, I-130, EB-2, F-1, eTA, ETIAS), or send your question directly to our WhatsApp:`;
+
+  return `<p>${escapeHtml(fallbackText)}</p>${renderChatActionButtons({ waText: fallbackWa })}`;
+}
+
+function handleChatbotSubmit(queryText) {
+  const trimmed = String(queryText || '').trim();
+  if (!trimmed) return;
+  chatbotHasUserHistory = true;
+  appendUserMessage(trimmed);
+  const replyHtml = answerChatbotQuery(trimmed);
+  appendBotMessage(replyHtml);
+}
+
+function setupChatbot() {
+  const toggleBtn = document.getElementById('chatbot-toggle-btn');
+  const closeBtn = document.getElementById('chatbot-close-btn');
+  const chatWindow = document.getElementById('chatbot-window');
+  const chatForm = document.getElementById('chatbot-form');
+  const chatInput = document.getElementById('chatbot-input');
+  const chipsWrap = document.getElementById('chatbot-quick-chips');
+  if (!toggleBtn || !chatWindow) return;
+
+  const setOpen = (isOpen) => {
+    chatWindow.hidden = !isOpen;
+    toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen) {
+      setTimeout(() => chatInput?.focus(), 60);
+    }
+  };
+
+  toggleBtn.addEventListener('click', () => {
+    setOpen(chatWindow.hidden);
+  });
+
+  closeBtn?.addEventListener('click', () => {
+    setOpen(false);
+    toggleBtn.focus();
+  });
+
+  chatWindow.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      setOpen(false);
+      toggleBtn.focus();
+    }
+  });
+
+  chipsWrap?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chat-chip');
+    if (!chip) return;
+    handleChatbotSubmit(chip.dataset.chatQuery || chip.textContent);
+  });
+
+  chatForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const val = chatInput?.value || '';
+    if (!val.trim()) return;
+    handleChatbotSubmit(val);
+    chatInput.value = '';
+    chatInput.focus();
+  });
+}
+
 function init() {
   const params = new URLSearchParams(window.location.search);
   const initialLang = params.get('lang') === 'en' ? 'en' : 'es';
@@ -1433,6 +1887,7 @@ function init() {
   setLanguage(initialLang, false);
   setupDialogLightDismiss();
   setupValidationAndAria();
+  setupChatbot();
 
   // Language buttons
   document.querySelectorAll('.lang-btn').forEach((btn) => {

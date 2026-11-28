@@ -792,6 +792,99 @@
     </div>
   </footer>
 
+  <!-- Floating Chatbot & Direct WhatsApp Dock -->
+  <section
+    id="chatbot-window"
+    class="chatbot-window"
+    role="region"
+    aria-labelledby="chatbot-title"
+    hidden
+  >
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <div class="chatbot-avatar" aria-hidden="true">360</div>
+        <div>
+          <strong id="chatbot-title" data-i18n="chatTitle">Asistente Migra360</strong>
+          <span id="chatbot-subtitle" data-i18n="chatSubtitle">Base de datos oficial activa · ES / EN</span>
+        </div>
+      </div>
+      <div class="chatbot-header-actions">
+        <a
+          id="chatbot-header-wa"
+          href="https://wa.me/17543049325"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="chatbot-wa-pill"
+        >
+          WhatsApp
+        </a>
+        <button
+          type="button"
+          id="chatbot-close-btn"
+          class="chatbot-close-btn"
+          aria-label="Cerrar asistente"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="chatbot-messages" class="chatbot-messages" aria-live="polite"></div>
+
+    <div id="chatbot-quick-chips" class="chatbot-quick-chips" role="group" aria-label="Consultas rápidas"></div>
+
+    <div class="chatbot-footer">
+      <form id="chatbot-form" class="chatbot-form">
+        <label for="chatbot-input" class="visually-hidden" data-i18n="chatInputLabel">Escribe tu pregunta migratoria</label>
+        <input
+          type="text"
+          id="chatbot-input"
+          autocomplete="off"
+          data-i18n-placeholder="chatInputPlaceholder"
+          placeholder="Ej: N-400, EB-2, F-1, Canadá, tarifas..."
+        >
+        <button type="submit" class="btn btn-primary btn-sm" data-i18n="chatSendBtn">Enviar</button>
+      </form>
+      <a
+        id="chatbot-footer-wa"
+        href="https://wa.me/17543049325"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="chatbot-wa-banner"
+        data-i18n="chatFooterWa"
+      >
+        Hablar con un asesor en WhatsApp (+1 754 304-9325) ↗
+      </a>
+    </div>
+  </section>
+
+  <div class="floating-assist-dock" role="region" aria-label="Asistencia y WhatsApp directo">
+    <a
+      id="floating-wa-btn"
+      href="https://wa.me/17543049325"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="whatsapp-float-btn"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969s-4.453-10-9.969-10zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.188.109-1.922-.125-.453-.141-1.031-.344-1.766-.656-3.094-1.344-5.109-4.469-5.266-4.672-.156-.203-1.266-1.688-1.266-3.219s.797-2.281 1.078-2.594c.281-.313.625-.391.828-.391.203 0 .406.016.594.016.188 0 .453-.078.703.531.266.641.891 2.172.969 2.328.078.156.125.344.016.547-.109.203-.156.344-.313.531-.156.188-.328.406-.469.547-.156.156-.313.328-.141.641.172.313.781 1.281 1.672 2.078 1.156 1.031 2.125 1.344 2.438 1.5.313.156.5.125.688-.078.188-.203.797-.938 1.016-1.25.219-.313.422-.266.719-.156.297.109 1.875.891 2.203 1.047.328.156.547.234.625.359.078.125.078.734-.172 1.438z"/>
+      </svg>
+      <span data-i18n="waFloatLabel">WhatsApp Directo</span>
+    </a>
+    <button
+      type="button"
+      id="chatbot-toggle-btn"
+      class="chatbot-toggle-btn"
+      aria-expanded="false"
+      aria-controls="chatbot-window"
+    >
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span data-i18n="chatToggleLabel">Asistente 360</span>
+    </button>
+  </div>
+
   <script src="app.js"></script>
 </body>
 </html>
