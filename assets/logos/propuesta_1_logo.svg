@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 72" width="360" height="72">
+  <defs>
+    <linearGradient id="bg1l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#112240"/>
+      <stop offset="100%" stop-color="#061020"/>
+    </linearGradient>
+    <linearGradient id="gold1l" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E8CC8C"/>
+      <stop offset="55%" stop-color="#C5A059"/>
+      <stop offset="100%" stop-color="#A67C2E"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(4,4)">
+    <rect width="64" height="64" rx="15" fill="url(#bg1l)"/>
+    <circle cx="32" cy="32" r="23.5" fill="none" stroke="url(#gold1l)" stroke-width="2.4" stroke-dasharray="122 26" stroke-linecap="round" transform="rotate(-38 32 32)"/>
+    <path d="M32 14.5 L45.5 19.6 V31.8 C45.5 40.6 39.6 46.8 32 50 C24.4 46.8 18.5 40.6 18.5 31.8 V19.6 Z" fill="rgba(197,160,89,0.14)" stroke="url(#gold1l)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M25.5 32.5 L30.2 37.2 L39.2 26.8" fill="none" stroke="#F8FAFC" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="48.5" cy="15.5" r="3" fill="#E8CC8C"/>
+  </g>
+  <text x="82" y="38" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="27" font-weight="800" letter-spacing="-0.5" fill="#0A192F">Migra<tspan fill="#A67C2E">360</tspan><tspan fill="#64748B" font-weight="600" font-size="21">.com</tspan></text>
+  <text x="83" y="55" font-family="'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#64748B">PREPARACIÓN DOCUMENTAL · ES / EN</text>
+</svg>
